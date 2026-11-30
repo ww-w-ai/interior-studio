@@ -15,17 +15,32 @@ Picking wallpaper, flooring and built-in furniture from tiny swatches and flat d
 
 ## Install
 
-Claude Code (personal skills folder):
+Python 3 is required to build the viewer. The optional photoreal button also needs Node 18+ and a signed-in Codex CLI.
+
+**As a Claude Code plugin:**
 
 ```
-git clone https://github.com/ww-w-ai/interior-studio.git
-mkdir -p ~/.claude/skills
-cp -R interior-studio/skills/interior-studio ~/.claude/skills/
+/plugin marketplace add ww-w-ai/marketplace
+/plugin install interior-studio@ww-w-ai
 ```
 
-Codex: copy the same folder into `~/.codex/skills/`.
+**As a Codex plugin:**
 
-You can also download the ZIP from [Releases](https://github.com/ww-w-ai/interior-studio/releases) and unpack it into either folder. Python 3 is required to build the viewer.
+```bash
+codex plugin marketplace add ww-w-ai/marketplace
+codex plugin add interior-studio@ww-w-ai
+```
+
+To update, run `codex plugin marketplace upgrade ww-w-ai`, then the same `add` command again.
+
+**As a standalone skill** (Claude Code or Codex):
+
+```bash
+git clone https://github.com/ww-w-ai/interior-studio /tmp/interior-studio
+cp -R /tmp/interior-studio/skills/interior-studio ~/.claude/skills/interior-studio   # Codex: ~/.codex/skills/interior-studio
+```
+
+You can also download the ZIP from [Releases](https://github.com/ww-w-ai/interior-studio/releases) and unpack it into either skills folder.
 
 ## Use
 
