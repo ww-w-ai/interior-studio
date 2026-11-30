@@ -25,3 +25,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+## Codex app-server protocol usage
+
+`scripts/photoreal_server.mjs` is original code. Its use of the `codex app-server` JSON-RPC protocol over stdio (initialize, thread/start, turn/start with local image input, item and turn notifications, replies to approval requests) was learned from the Codex host adapter in bkit-ide, which is licensed under Apache-2.0. No source is copied.

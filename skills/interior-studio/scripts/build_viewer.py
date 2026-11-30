@@ -14,6 +14,12 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 
 
+MATERIAL_KINDS = (
+    "wood", "wallpaper", "paint", "tile", "stone", "fabric", "metal", "glass", "sheer", "screen", "plain",
+)
+PART_SHAPES = ("box", "roundedBox", "cylinder")
+
+
 class Invalid(ValueError):
     pass
 
@@ -199,7 +205,20 @@ def validate(source, project_dir):
                 m["texture"], path + ".texture", project_dir
             )
         if "tileMm" in m:
-            clean["tileMm"] = positive_number(m["tileMm"], path + ".tileMm")
+            if isinstance(m["tileMm"], list):
+                clean["tileMm"] = vector(m["tileMm"], path + ".tileMm", 2, True)
+            else:
+                clean["tileMm"] = positive_number(m["tileMm"], path + ".tileMm")
+        if "kind" in m:
+            if m["kind"] not in MATERIAL_KINDS:
+                fail(path + ".kind", "expected one of " + ", ".join(MATERIAL_KINDS))
+            clean["kind"] = m["kind"]
+        if "grain" in m:
+            if m["grain"] not in ("horizontal", "vertical"):
+                fail(path + ".grain", "expected horizontal or vertical")
+            clean["grain"] = m["grain"]
+        if "opacity" in m:
+            clean["opacity"] = number(m["opacity"], path + ".opacity", 0, 1)
         clean_materials[key] = clean
     out["materials"] = clean_materials
 
@@ -271,6 +290,25 @@ def validate(source, project_dir):
                     material(choice, f"{choice_path}[{index}]")
                     for index, choice in enumerate(arr(choices, choice_path))
                 ]
+        if "skirting" in room:
+            sk = room["skirting"]
+            if isinstance(sk, bool):
+                r["skirting"] = False if sk is False else {}
+            else:
+                sk = obj(sk, path + ".skirting")
+                r["skirting"] = {}
+                if "material" in sk:
+                    r["skirting"]["material"] = material(sk["material"], path + ".skirting.material")
+                if "height" in sk:
+                    r["skirting"]["height"] = positive_number(sk["height"], path + ".skirting.height")
+        if "view" in room:
+            view_path = path + ".view"
+            view = obj(room["view"], view_path)
+            r["view"] = {"eye": vector(view.get("eye"), view_path + ".eye", 2)}
+            if "target" in view:
+                r["view"]["target"] = vector(view["target"], view_path + ".target", 2)
+            if "fov" in view:
+                r["view"]["fov"] = number(view["fov"], view_path + ".fov", 28, 108)
         openings, per_wall = [], {}
         for i, value in enumerate(arr(room.get("openings", []), path + ".openings")):
             q = f"{path}.openings[{i}]"
@@ -296,17 +334,28 @@ def validate(source, project_dir):
                 ):
                     fail(q, "opening overlaps another opening on this wall")
             per_wall[wall].append((offset, offset + width, sill, sill + h))
-            openings.append(
-                {
-                    "id": unique(o.get("id"), q + ".id"),
-                    "wall": wall,
-                    "offset": offset,
-                    "width": width,
-                    "height": h,
-                    "sill": sill,
-                    "kind": o["kind"],
-                }
-            )
+            opening = {
+                "id": unique(o.get("id"), q + ".id"),
+                "wall": wall,
+                "offset": offset,
+                "width": width,
+                "height": h,
+                "sill": sill,
+                "kind": o["kind"],
+            }
+            if "material" in o:
+                opening["material"] = material(o["material"], q + ".material")
+            if "hinge" in o:
+                if o["hinge"] not in ("start", "end"):
+                    fail(q + ".hinge", "expected start or end")
+                opening["hinge"] = o["hinge"]
+            if "swing" in o:
+                if o["swing"] not in ("in", "out"):
+                    fail(q + ".swing", "expected in or out")
+                opening["swing"] = o["swing"]
+            if "mullions" in o:
+                opening["mullions"] = integer(o["mullions"], q + ".mullions", 0)
+            openings.append(opening)
         if "openings" in room:
             r["openings"] = openings
         parts = []
@@ -322,6 +371,26 @@ def validate(source, project_dir):
             }
             if "rotation" in part:
                 item["rotation"] = number(part["rotation"], q + ".rotation")
+            if "shape" in part:
+                if part["shape"] not in PART_SHAPES:
+                    fail(q + ".shape", "expected one of " + ", ".join(PART_SHAPES))
+                item["shape"] = part["shape"]
+            if "radius" in part:
+                item["radius"] = positive_number(part["radius"], q + ".radius")
+            if "taper" in part:
+                item["taper"] = number(part["taper"], q + ".taper", 0.05, 1)
+            if "group" in part:
+                item["group"] = string(part["group"], q + ".group")
+            if "type" in part:
+                item["type"] = string(part["type"], q + ".type")
+            if "params" in part:
+                item["params"] = obj(part["params"], q + ".params")
+            if "materials" in part:
+                slots = obj(part["materials"], q + ".materials")
+                item["materials"] = {
+                    string(k, q + ".materials key"): material(v, f"{q}.materials.{k}")
+                    for k, v in slots.items()
+                }
             if "alternatives" in part:
                 item["alternatives"] = [
                     material(v, f"{q}.alternatives[{j}]")
@@ -373,6 +442,11 @@ def main():
     template = (ROOT / "assets/viewer.html").read_text(encoding="utf-8")
     values = {
         "/*__THREE__*/": (ROOT / "assets/three.min.js").read_text(encoding="utf-8"),
+        "/*__FURNITURE__*/": (
+            (ROOT / "assets/furniture.js").read_text(encoding="utf-8")
+            if (ROOT / "assets/furniture.js").is_file()
+            else ""
+        ),
         "/*__VIEWER__*/": (ROOT / "assets/viewer.js").read_text(encoding="utf-8"),
         "__PROJECT__": json.dumps(project, ensure_ascii=True, separators=(",", ":"))
         .replace("<", "\\u003c")
@@ -385,7 +459,7 @@ def main():
     for marker, value in values.items():
         if template.count(marker) != 1:
             raise Invalid(f"template must contain exactly one {marker} marker")
-        if marker in ("/*__THREE__*/", "/*__VIEWER__*/"):
+        if marker in ("/*__THREE__*/", "/*__FURNITURE__*/", "/*__VIEWER__*/"):
             values[marker] = re.sub(r"</script", r"<\\/script", value, flags=re.I)
     markers = re.compile("|".join(re.escape(marker) for marker in values))
     template = markers.sub(lambda match: values[match.group()], template)

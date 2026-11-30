@@ -35,6 +35,8 @@ Run `/interior-studio` in Claude Code, or `$interior-studio` in Codex, and attac
 - "Show the numbers. Make 35 and 36 cream white, keep the frame walnut."
 - "Downlights at 4,000 K."
 
+For one-click photoreal images, run the optional companion server (`node skills/interior-studio/scripts/photoreal_server.mjs <project>/index.html`, Node 18+, signed-in Codex CLI) and open the URL it prints; the Photoreal button then renders in place.
+
 To try it without your own plan, ask it to build the bundled sample in [`assets/example.json`](skills/interior-studio/assets/example.json), a fictional study.
 
 ## License
