@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interior Studio"
+  short_description: "Turn floor plans and photos into editable 3D rooms"
+  default_prompt: "Use $interior-studio to make an interactive interior from my floor plan and photos."

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "title": "연습용 서재",
+  "language": "ko",
+  "materials": {
+    "paper": {
+      "label": "따뜻한 흰 벽지",
+      "color": "#eee9df",
+      "roughness": 0.93
+    },
+    "sage": {
+      "label": "세이지 페인트",
+      "color": "#95a493",
+      "roughness": 0.8
+    },
+    "oak": {
+      "label": "내추럴 오크 근사색",
+      "color": "#bb9271",
+      "roughness": 0.67
+    },
+    "charcoal": {
+      "label": "차콜 도장",
+      "color": "#444641",
+      "roughness": 0.63
+    },
+    "stone": {
+      "label": "옅은 회색 바닥",
+      "color": "#cac9c1",
+      "roughness": 0.89
+    }
+  },
+  "rooms": [
+    {
+      "id": "study",
+      "label": "서재",
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          3600,
+          0
+        ],
+        [
+          3600,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "height": 2450,
+      "floor": "oak",
+      "walls": "paper",
+      "ceiling": "paper",
+      "wallMaterials": {
+        "2": "sage"
+      },
+      "regions": {
+        "floor": 1,
+        "ceiling": 2,
+        "walls": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "dimensionBasis": "estimate",
+      "openings": [
+        {
+          "id": "front-window",
+          "wall": 0,
+          "offset": 1050,
+          "width": 1450,
+          "sill": 980,
+          "height": 1100,
+          "kind": "window"
+        },
+        {
+          "id": "study-passage",
+          "wall": 1,
+          "offset": 900,
+          "width": 850,
+          "sill": 0,
+          "height": 2100,
+          "kind": "passage"
+        }
+      ],
+      "parts": [
+        {
+          "id": 10,
+          "label": "책상 상판",
+          "center": [
+            1760,
+            735,
+            620
+          ],
+          "size": [
+            1400,
+            30,
+            650
+          ],
+          "material": "oak",
+          "alternatives": [
+            "charcoal"
+          ]
+        },
+        {
+          "id": 11,
+          "label": "책상 다리 1",
+          "center": [
+            1120,
+            360,
+            345
+          ],
+          "size": [
+            45,
+            720,
+            45
+          ],
+          "material": "charcoal"
+        },
+        {
+          "id": 12,
+          "label": "책상 다리 2",
+          "center": [
+            2400,
+            360,
+            345
+          ],
+          "size": [
+            45,
+            720,
+            45
+          ],
+          "material": "charcoal"
+        },
+        {
+          "id": 13,
+          "label": "책상 다리 3",
+          "center": [
+            1120,
+            360,
+            895
+          ],
+          "size": [
+            45,
+            720,
+            45
+          ],
+          "material": "charcoal"
+        },
+        {
+          "id": 14,
+          "label": "책상 다리 4",
+          "center": [
+            2400,
+            360,
+            895
+          ],
+          "size": [
+            45,
+            720,
+            45
+          ],
+          "material": "charcoal"
+        },
+        {
+          "id": 15,
+          "label": "벽 선반",
+          "center": [
+            1760,
+            1480,
+            180
+          ],
+          "size": [
+            1200,
+            28,
+            280
+          ],
+          "material": "oak",
+          "alternatives": [
+            "charcoal"
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "x": 1150,
+          "z": 1500,
+          "kelvin": 4000,
+          "lumens": 620
+        },
+        {
+          "x": 2450,
+          "z": 1500,
+          "kelvin": 4000,
+          "lumens": 620
+        }
+      ],
+      "surfaceAlternatives": {
+        "1": [
+          "stone"
+        ],
+        "3": [
+          "sage"
+        ]
+      }
+    },
+    {
+      "id": "entry",
+      "label": "입구",
+      "footprint": [
+        [
+          3600,
+          400
+        ],
+        [
+          5300,
+          400
+        ],
+        [
+          5300,
+          2600
+        ],
+        [
+          3600,
+          2600
+        ]
+      ],
+      "height": 2450,
+      "floor": "stone",
+      "walls": "paper",
+      "ceiling": "paper",
+      "regions": {
+        "floor": 30,
+        "ceiling": 31,
+        "walls": [
+          32,
+          33,
+          34,
+          35
+        ]
+      },
+      "dimensionBasis": "estimate",
+      "openings": [
+        {
+          "id": "entry-passage",
+          "wall": 3,
+          "offset": 850,
+          "width": 850,
+          "sill": 0,
+          "height": 2100,
+          "kind": "passage"
+        },
+        {
+          "id": "entry-door",
+          "wall": 1,
+          "offset": 630,
+          "width": 880,
+          "sill": 0,
+          "height": 2100,
+          "kind": "door"
+        }
+      ],
+      "lights": [
+        {
+          "x": 4450,
+          "z": 1500,
+          "kelvin": 4000,
+          "lumens": 550
+        }
+      ]
+    }
+  ],
+  "notes": "Fictional training layout; dimensions and color chips are illustrative."
+}
