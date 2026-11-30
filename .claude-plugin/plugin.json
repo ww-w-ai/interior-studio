@@ -1,0 +1,21 @@
+{
+  "name": "interior-studio",
+  "version": "1.2.0",
+  "description": "Turn a floor plan and room photos into a furnished 3D home you can walk through, then change it by talking: numbered surfaces, real product finishes, product links to furniture, and one-click photoreal renders.",
+  "author": {
+    "name": "ww-w-ai"
+  },
+  "repository": "https://github.com/ww-w-ai/interior-studio",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "interior",
+    "floor-plan",
+    "3d",
+    "three.js",
+    "home",
+    "renovation",
+    "furniture",
+    "photoreal",
+    "korean"
+  ]
+}

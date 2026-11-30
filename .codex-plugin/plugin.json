@@ -1,0 +1,33 @@
+{
+  "name": "interior-studio",
+  "version": "1.2.0",
+  "description": "Turn a floor plan and room photos into a furnished 3D home you can walk through, then change it by talking: numbered surfaces, real product finishes, product links to furniture, and one-click photoreal renders.",
+  "author": {
+    "name": "ww-w-ai"
+  },
+  "repository": "https://github.com/ww-w-ai/interior-studio",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "interior",
+    "floor-plan",
+    "3d",
+    "furniture",
+    "photoreal"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Interior Studio",
+    "shortDescription": "Floor plan and photos to an editable 3D home.",
+    "longDescription": "Give it a floor plan, room photos or a description. It builds your rooms in millimetres with numbered surfaces and furniture from the photos, opens them as one HTML file, applies changes you ask for in plain words, and re-renders views as photographs.",
+    "developerName": "ww-w-ai",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Make a 3D model of my apartment from this floor plan and these photos.",
+      "Make doors 35 and 36 cream white and show me a photoreal view of the living room."
+    ]
+  }
+}
