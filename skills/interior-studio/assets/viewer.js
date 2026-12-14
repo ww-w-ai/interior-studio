@@ -215,6 +215,7 @@
             const finish = threeMaterial(choice);
             for (const mesh of render.meshes) if (mesh.userData.region === region.id) mesh.material = finish;
           }
+          render.renderer.shadowMap.needsUpdate = true;
           redraw();
         } else drawPlan();
         updateFinish();
@@ -353,12 +354,30 @@
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    let restoreRoom = null;
     const canvas = renderer.domElement;
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-label', s.room);
-    canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); fail3D(); });
-    canvas.addEventListener('webglcontextrestored', () => { state.failed = false; syncUI(); });
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      restoreRoom = state.view === 'room' ? {room: state.room, pose: {...pose}} : null;
+      fail3D();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      state.failed = false;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      if (restoreRoom?.room === state.room) {
+        enterRoom();
+        if (!state.failed) {
+          Object.assign(pose,restoreRoom.pose);
+          redraw();
+        }
+      } else syncUI();
+      restoreRoom = null;
+    });
     ui.viewport.insertBefore(canvas,ui.labels);
     render.renderer = renderer;
     render.camera = new T.PerspectiveCamera(70,1,.025,100);
@@ -752,6 +771,7 @@
   }
 
   function updateDoors() {
+    if (render.renderer) render.renderer.shadowMap.needsUpdate = true;
     for (const {pivot,angle} of render.leaves) pivot.rotation.y = pivot.userData.base + (state.doors ? angle : 0);
   }
 
@@ -881,6 +901,7 @@
   }
 
   function updateLights(sync = true) {
+    if (render.renderer) render.renderer.shadowMap.needsUpdate = true;
     const model = render.model;
     if (!model) return;
     const on = state.lights;
@@ -1009,6 +1030,7 @@
   const PERSON_POSES = ['standing','seated','lying'];
 
   function addPerson(room) {
+    if (render.renderer) render.renderer.shadowMap.needsUpdate = true;
     if (render.person) render.scene.remove(render.person);
     render.person = null;
     if (!state.person) return;
@@ -1435,6 +1457,7 @@
 
   /** Standing outside a doorway, its wall and door leaf are hidden so they do not cover the view into the room. */
   function showDoorLeaf(hidden) {
+    if (render.renderer) render.renderer.shadowMap.needsUpdate = true;
     for (const leaf of render.leaves) leaf.pivot.visible = leaf.opening !== hidden;
     // The camera stands outside that wall, so the wall is cut away like a photographer in the doorway.
     render.scene?.traverse((node) => { if (node.userData.edge !== undefined) node.visible = !hidden || node.userData.edge !== hidden.wall; });
@@ -1450,7 +1473,12 @@
     if (state.view === 'plan') { drawPlan(); return; }
     const {width,height} = ui.viewport.getBoundingClientRect();
     if (!width || !height) return;
-    render.renderer.setSize(width,height,false);
+    // Cap the display buffer independently of PNG capture. Never resize on pointer-up.
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1250000 / (width * height)));
+    const renderer = render.renderer;
+    const size = renderer.getSize(new T.Vector2());
+    if (size.x !== width || size.y !== height || renderer.getPixelRatio() !== ratio)
+      renderer.setDrawingBufferSize(width, height, ratio);
     render.camera.aspect = width/height;
     redraw();
   }
@@ -1522,16 +1550,16 @@
     const old = renderer.getSize(new THREE.Vector2());
     const oldRatio = renderer.getPixelRatio();
     const {w,h} = captureSize(old.x/old.y, renderer.capabilities.maxTextureSize || CAPTURE.maxEdge);
-    renderer.setPixelRatio(1);
-    renderer.setSize(w,h,false);
-    camera.aspect = w/h;
-    const ok = paint();
-    const data = ok ? canvas.toDataURL('image/png') : '';
-    renderer.setPixelRatio(oldRatio);
-    renderer.setSize(old.x,old.y,false);
-    camera.aspect = old.x/old.y;
-    paint();
-    return ok ? {data,w,h} : null;
+    const aspect = camera.aspect;
+    try {
+      renderer.setDrawingBufferSize(w,h,1);
+      camera.aspect = w/h;
+      return paint() ? {data:canvas.toDataURL('image/png'),w,h} : null;
+    } finally {
+      renderer.setDrawingBufferSize(old.x,old.y,oldRatio);
+      camera.aspect = aspect;
+      if (!renderer.getContext().isContextLost()) paint();
+    }
   }
 
   // Companion server (scripts/photoreal_server.mjs) injects a per-run token into the page it serves.

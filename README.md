@@ -59,3 +59,11 @@ To try it without your own plan, ask it to build the bundled sample in [`assets/
 [Interior Studio License 1.0](LICENSE). Free to use and modify. What you make with it is yours. Redistribution, resale and inclusion in paid products are not allowed. Three.js is MIT; see [THIRD-PARTY-NOTICES](skills/interior-studio/THIRD-PARTY-NOTICES.md).
 
 Made by [DubDubDub Corp.](https://ww-w.ai)
+
+## Antigravity · 1.3.0
+
+Limit interactive pixel cost, reuse shadows and recover the room view after WebGL loss. High-resolution captures retain independent sizing. Document fitted furniture checks.
+
+Python 3 builds the viewer. Photoreal editing requires a separate supported image tool.
+
+[Antigravity ZIP](https://github.com/ww-w-ai/interior-studio/releases/download/v1.3.0/interior-studio-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)

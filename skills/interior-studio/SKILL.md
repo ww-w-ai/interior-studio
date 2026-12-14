@@ -9,6 +9,11 @@ Turn the user's own space into an editable local model and a final web viewer. A
 
 ## Start or resume
 
+For long projects, keep a private decision index outside the distributed files.
+Record current inputs, superseded decisions, evidence, open questions and the next step.
+On resume reconcile the index with the latest instructions and source revisions.
+Keep local paths, transcripts, review records and account details out of public examples. For fitted furniture and connected rooms follow [the fit and performance checks](references/fit-and-render.md).
+
 Look for the current room model and viewer in the user's project. Continue a compatible existing scene in place. For a new project, compare the supplied views using openings, fixed joinery and room connections as landmarks. Establish north only if a source or the user identifies it. Use the latest confirmed design when it differs from the drawing.
 
 Use one known span on the appropriate drawing axis for scale. Distinguish clear inside dimensions from wall centerlines and from measurements inferred by proportion. Perspective photos guide placement and finishes; they do not establish exact depths. If a missing value would change the decision, ask one concrete question. When proportions suffice, build the provisional layout and mark estimates. If no usable room information was supplied, ask for a plan, a photo or the rough size and layout.
